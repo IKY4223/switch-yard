@@ -1,0 +1,6 @@
+{
+  "name": "Switchyard",
+  "description": "Multi-tenant B2B Helpdesk with Human-in-the-Loop AI, hybrid RAG knowledge base with MCP & Evals, and an observable LLM AI Gateway with streaming, caching, PII masking, and fallback.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

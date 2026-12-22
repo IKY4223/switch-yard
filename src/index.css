@@ -1,0 +1,158 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-obsidian-950: #0b0d10;
+  --color-obsidian-900: #111419;
+  --color-obsidian-850: #161a21;
+  --color-obsidian-800: #1d222b;
+  --color-obsidian-700: #29303b;
+
+  --color-copper-50: #fff8eb;
+  --color-copper-100: #feecc7;
+  --color-copper-200: #fcd68a;
+  --color-copper-300: #fab94d;
+  --color-copper-400: #f59e0b;
+  --color-copper-500: #d97706;
+  --color-copper-600: #b45309;
+  --color-copper-700: #92400e;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    background-color: #f6f7f8;
+    color: #14171c;
+  }
+
+  html.dark {
+    background-color: #0b0d10;
+    color: #eceef1;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  code, pre, .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  /* Subtle, refined scrollbars */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 128, 140, 0.35) transparent;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Soft spotlight hover surface */
+.spotlight-surface {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(217, 119, 6, 0.08),
+    transparent 65%
+  );
+}
+
+.dark .spotlight-surface::before {
+  background: radial-gradient(
+    420px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    rgba(245, 158, 11, 0.09),
+    transparent 65%
+  );
+}
+
+.spotlight-surface:hover::before {
+  opacity: 1;
+}
+
+/* Streaming cursor */
+@keyframes sy-cursor-blink {
+  0%, 48% { opacity: 1; }
+  52%, 100% { opacity: 0.15; }
+}
+
+.stream-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  border-radius: 1px;
+  background-color: #d97706;
+  animation: sy-cursor-blink 820ms steps(1, end) infinite;
+}
+
+.dark .stream-cursor {
+  background-color: #f59e0b;
+}
+
+/* Shimmer skeleton */
+@keyframes sy-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.shimmer-line {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 156, 168, 0.12) 0%,
+    rgba(148, 156, 168, 0.24) 50%,
+    rgba(148, 156, 168, 0.12) 100%
+  );
+  background-size: 200% 100%;
+  animation: sy-shimmer 1.4s ease-in-out infinite;
+}
+
+.dark .shimmer-line {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 0%,
+    rgba(255, 255, 255, 0.10) 50%,
+    rgba(255, 255, 255, 0.04) 100%
+  );
+  background-size: 200% 100%;
+}
+
+/* Highlight row pulse for newly added fallback log rows */
+@keyframes sy-fallback-flash {
+  0% { background-color: rgba(217, 119, 6, 0.24); }
+  100% { background-color: transparent; }
+}
+
+.fallback-row-flash {
+  animation: sy-fallback-flash 2.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stream-cursor,
+  .shimmer-line,
+  .fallback-row-flash {
+    animation: none !important;
+  }
+  .spotlight-surface::before {
+    display: none;
+  }
+}

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Switchyard — Helpdesk, RAG &amp; AI Gateway</title>
+    <meta name="description" content="Multi-tenant B2B Helpdesk with Human-in-the-Loop AI, hybrid RAG knowledge base with MCP & Evals, and an observable LLM AI Gateway with streaming, caching, PII masking, and fallback." />
+    <meta property="og:title" content="Switchyard — Helpdesk, RAG & AI Gateway" />
+    <meta property="og:description" content="Multi-tenant B2B Helpdesk with Human-in-the-Loop AI, hybrid RAG knowledge base with MCP & Evals, and an observable LLM AI Gateway with streaming, caching, PII masking, and fallback." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('switchyard-theme');
+          var theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          var root = document.documentElement;
+          root.classList.remove('light', 'dark');
+          root.classList.add(theme);
+          root.style.colorScheme = theme;
+        } catch (e) {
+          document.documentElement.classList.add('dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
