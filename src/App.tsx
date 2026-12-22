@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { Menu } from 'lucide-react';
 import { translations } from './lib/i18n';
+import { readJsonResponse } from './lib/stream';
 import type {
   Citation,
   DocVisibility,
@@ -90,8 +91,7 @@ export default function App() {
     setError(null);
     try {
       const res = await fetch(`/api/state?tenantId=${encodeURIComponent(tenantId)}`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = (await res.json()) as TenantStatePayload;
+      const data = await readJsonResponse<TenantStatePayload>(res, '/api/state');
       setState(data);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load workspace state');
@@ -111,7 +111,10 @@ export default function App() {
       body: JSON.stringify(patch),
     });
     if (res.ok) {
-      const data = await res.json();
+      const data = await readJsonResponse<{
+        config: GatewayConfig;
+        circuit?: { state: GatewayStats['circuitState']; consecutiveFailures: number };
+      }>(res, '/api/gateway/config');
       setState((prev) =>
         prev
           ? {
@@ -176,8 +179,8 @@ export default function App() {
       body: JSON.stringify({ ...payload, tenantId: activeTenantId }),
     });
     if (!res.ok) return null;
-    const data = await res.json();
-    const created = data.ticket as Ticket;
+    const data = await readJsonResponse<{ ticket: Ticket }>(res, '/api/tickets');
+    const created = data.ticket;
     setState((prev) => (prev ? { ...prev, tickets: [created, ...prev.tickets] } : prev));
     return created;
   };
@@ -200,8 +203,8 @@ export default function App() {
       }),
     });
     if (res.ok) {
-      const data = await res.json();
-      const updated = data.ticket as Ticket;
+      const data = await readJsonResponse<{ ticket: Ticket }>(res, '/api/tickets/reply');
+      const updated = data.ticket;
       setState((prev) =>
         prev
           ? {
@@ -220,8 +223,8 @@ export default function App() {
       body: JSON.stringify({ tenantId: activeTenantId, status }),
     });
     if (res.ok) {
-      const data = await res.json();
-      const updated = data.ticket as Ticket;
+      const data = await readJsonResponse<{ ticket: Ticket }>(res, '/api/tickets/status');
+      const updated = data.ticket;
       setState((prev) =>
         prev
           ? {
@@ -245,7 +248,10 @@ export default function App() {
       body: JSON.stringify({ ...payload, tenantId: activeTenantId }),
     });
     if (res.ok) {
-      const data = await res.json();
+      const data = await readJsonResponse<{ document: TenantStatePayload['documents'][number] }>(
+        res,
+        '/api/kb/documents',
+      );
       setState((prev) => (prev ? { ...prev, documents: [data.document, ...prev.documents] } : prev));
     }
   };
@@ -257,8 +263,8 @@ export default function App() {
       body: JSON.stringify({ tenantId: activeTenantId }),
     });
     if (!res.ok) return null;
-    const data = await res.json();
-    const run = data.run as EvalRun;
+    const data = await readJsonResponse<{ run: EvalRun }>(res, '/api/evals/run');
+    const run = data.run;
     setState((prev) => (prev ? { ...prev, evalRuns: [run, ...prev.evalRuns] } : prev));
     return run;
   };
@@ -335,7 +341,7 @@ export default function App() {
                   onClick={() => fetchState(activeTenantId)}
                   className="rounded-md bg-rose-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-rose-700"
                 >
-                  Retry
+                  {language === 'ru' ? 'Повторить' : 'Retry'}
                 </button>
               </div>
             ) : state && activeTenant ? (

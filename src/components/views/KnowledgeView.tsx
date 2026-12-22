@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Play, Plus, Search, Terminal, X } from 'lucide-react';
+import { readJsonResponse } from '../../lib/stream';
 import type {
   DocVisibility,
   EvalRun,
@@ -117,10 +118,16 @@ export function KnowledgeView({
         body: JSON.stringify({ tenantId, query, role, topK: 4 }),
       });
       if (res.ok) {
-        const data = await res.json();
+        const data = await readJsonResponse<{ results?: HybridSearchResult[]; latencyMs?: number }>(
+          res,
+          '/api/kb/search',
+        );
         setSearchResults(data.results ?? []);
         setSearchLatency(data.latencyMs ?? null);
       }
+    } catch {
+      setSearchResults([]);
+      setSearchLatency(null);
     } finally {
       setSearching(false);
     }
@@ -195,11 +202,19 @@ export function KnowledgeView({
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ tenantId, name: selectedTool, arguments: parsed, role }),
       });
-      const data = (await res.json()) as McpCallResponse;
+      const data = await readJsonResponse<McpCallResponse>(res, '/api/mcp/call');
       setMcpResponse(data);
       if (selectedTool === 'ticket.create' && res.ok) {
         onRefreshState();
       }
+    } catch (err) {
+      setMcpResponse({
+        jsonrpc: '2.0',
+        id: 'client_err',
+        durationMs: 0,
+        tenantId,
+        error: { code: -32603, message: err instanceof Error ? err.message : 'Request failed' },
+      });
     } finally {
       setMcpLoading(false);
     }

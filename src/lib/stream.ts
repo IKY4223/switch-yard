@@ -22,6 +22,19 @@ export interface StreamGatewayCallbacks {
   onError?: (message: string, trace?: GatewayLog) => void;
 }
 
+export async function readJsonResponse<T>(res: Response, endpoint: string): Promise<T> {
+  const contentType = res.headers.get('content-type') ?? '';
+  if (!res.ok) {
+    throw new Error(`HTTP ${res.status} (${endpoint})`);
+  }
+  if (!contentType.includes('application/json')) {
+    throw new Error(
+      `API endpoint ${endpoint} returned ${contentType || 'non-JSON'} instead of JSON. Check serverless routing for /api/*.`,
+    );
+  }
+  return (await res.json()) as T;
+}
+
 export async function streamGateway(
   request: StreamGatewayRequest,
   callbacks: StreamGatewayCallbacks,
@@ -34,9 +47,16 @@ export async function streamGateway(
     signal,
   });
 
+  const contentType = res.headers.get('content-type') ?? '';
   if (!res.ok || !res.body) {
     const errText = await res.text().catch(() => 'Stream request failed');
     callbacks.onError?.(errText || `HTTP ${res.status}`);
+    return;
+  }
+  if (!contentType.includes('text/event-stream')) {
+    callbacks.onError?.(
+      `API endpoint /api/gateway/stream returned ${contentType || 'non-SSE'} instead of text/event-stream.`,
+    );
     return;
   }
 
