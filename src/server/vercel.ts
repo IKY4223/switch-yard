@@ -1,4 +1,4 @@
-import { createSwitchyardApp } from '../src/server/app';
+import { createSwitchyardApp } from './app';
 
 const app = createSwitchyardApp();
 
