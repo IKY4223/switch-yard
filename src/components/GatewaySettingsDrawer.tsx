@@ -58,8 +58,9 @@ export function GatewaySettingsDrawer({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            transition={{ duration: 0.16 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/45 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
           />
 
           <motion.form
@@ -67,15 +68,15 @@ export function GatewaySettingsDrawer({
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', stiffness: 360, damping: 36 }}
-            className="relative z-10 flex h-full w-full max-w-[440px] flex-col border-l border-neutral-200 bg-white shadow-2xl dark:border-neutral-800 dark:bg-obsidian-900"
+            transition={{ type: 'spring', stiffness: 380, damping: 38 }}
+            className="relative z-10 flex h-full w-full max-w-[440px] flex-col border-l border-paper-300 bg-paper-50 shadow-2xl dark:border-obsidian-700 dark:bg-obsidian-900"
           >
-            <div className="flex items-start justify-between border-b border-neutral-200 px-6 py-4 dark:border-neutral-800">
+            <div className="flex items-start justify-between border-b border-paper-300 px-6 py-4 dark:border-obsidian-700/80">
               <div>
-                <h2 className="text-base font-semibold text-neutral-950 dark:text-neutral-50">
+                <h2 className="font-display text-lg font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
                   {t.gateway.settings.title}
                 </h2>
-                <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
+                <p className="mt-0.5 text-[13px] text-neutral-600 dark:text-neutral-400">
                   {t.gateway.settings.subtitle}
                 </p>
               </div>
@@ -83,7 +84,7 @@ export function GatewaySettingsDrawer({
                 type="button"
                 onClick={onClose}
                 aria-label={t.common.close}
-                className="p-1.5 rounded-md text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:hover:bg-obsidian-800 dark:hover:text-neutral-100"
+                className="flex h-8 w-8 items-center justify-center rounded-[2px] text-neutral-600 hover:bg-paper-200 hover:text-neutral-950 dark:text-neutral-400 dark:hover:bg-obsidian-800 dark:hover:text-neutral-50"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -91,26 +92,27 @@ export function GatewaySettingsDrawer({
 
             <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
               {readOnly && (
-                <p className="text-xs text-copper-700 dark:text-copper-400 bg-copper-50 dark:bg-copper-500/10 border border-copper-200 dark:border-copper-500/25 rounded-md px-3 py-2">
+                <p className="text-[13px] text-copper-700 dark:text-copper-300 bg-copper-50 dark:bg-copper-500/12 rounded-md px-3.5 py-2.5">
                   {t.common.readOnlyHint}
                 </p>
               )}
 
               <div className="space-y-1.5">
-                <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                <span className="block text-[13px] font-medium text-neutral-800 dark:text-neutral-200">
                   {t.gateway.settings.modeLabel}
-                </label>
-                <div className="grid grid-cols-2 gap-1 rounded-md bg-neutral-100 p-1 dark:bg-obsidian-850">
+                </span>
+                <div className="grid grid-cols-2 gap-1 rounded-md bg-paper-200 p-1 dark:bg-obsidian-950">
                   {(['mock', 'live'] as const).map((mode) => (
                     <button
                       key={mode}
                       type="button"
                       disabled={readOnly}
+                      aria-pressed={draft.mode === mode}
                       onClick={() => setDraft((prev) => ({ ...prev, mode }))}
-                      className={`py-1.5 text-xs font-medium rounded transition-colors ${
+                      className={`py-1.5 text-[13px] font-medium rounded-[4px] transition-colors ${
                         draft.mode === mode
-                          ? 'bg-white text-neutral-950 shadow-xs dark:bg-obsidian-800 dark:text-neutral-50'
-                          : 'text-neutral-500 hover:text-neutral-900 dark:text-neutral-400'
+                          ? 'bg-white text-neutral-950 dark:bg-obsidian-800 dark:text-neutral-50'
+                          : 'text-neutral-600 hover:text-neutral-950 dark:text-neutral-400 dark:hover:text-neutral-100'
                       }`}
                     >
                       {mode === 'mock' ? t.sidebar.modeMock : t.sidebar.modeLive}
@@ -121,7 +123,7 @@ export function GatewaySettingsDrawer({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label htmlFor="primary-provider" className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                  <label htmlFor="primary-provider" className="block text-[13px] font-medium text-neutral-800 dark:text-neutral-200">
                     {t.gateway.settings.primaryLabel}
                   </label>
                   <select
@@ -136,7 +138,7 @@ export function GatewaySettingsDrawer({
                         fallbackProvider: next === 'groq' ? 'openrouter' : 'groq',
                       }));
                     }}
-                    className="w-full h-9 rounded-md border border-neutral-200 bg-neutral-50 px-2.5 text-xs font-mono text-neutral-900 dark:border-neutral-700 dark:bg-obsidian-850 dark:text-neutral-100"
+                    className="w-full h-10 rounded-md border border-paper-300 bg-paper-50 px-2.5 text-[13px] font-mono text-neutral-900 dark:border-obsidian-700 dark:bg-obsidian-850 dark:text-neutral-100"
                   >
                     <option value="groq">groq</option>
                     <option value="openrouter">openrouter</option>
@@ -144,7 +146,7 @@ export function GatewaySettingsDrawer({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label htmlFor="fallback-provider" className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                  <label htmlFor="fallback-provider" className="block text-[13px] font-medium text-neutral-800 dark:text-neutral-200">
                     {t.gateway.settings.fallbackLabel}
                   </label>
                   <input
@@ -152,14 +154,14 @@ export function GatewaySettingsDrawer({
                     type="text"
                     readOnly
                     value={draft.fallbackProvider}
-                    className="w-full h-9 rounded-md border border-neutral-200 bg-neutral-100 px-2.5 text-xs font-mono text-neutral-600 dark:border-neutral-800 dark:bg-obsidian-800 dark:text-neutral-400"
+                    className="w-full h-10 rounded-md border border-paper-300 bg-paper-100 px-2.5 text-[13px] font-mono text-neutral-600 dark:border-obsidian-700 dark:bg-obsidian-800 dark:text-neutral-400"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-3">
                 <div className="space-y-1.5">
-                  <label htmlFor="threshold-input" className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                  <label htmlFor="threshold-input" className="block text-[13px] font-medium text-neutral-800 dark:text-neutral-200">
                     {t.gateway.settings.thresholdLabel}
                   </label>
                   <input
@@ -170,11 +172,11 @@ export function GatewaySettingsDrawer({
                     disabled={readOnly}
                     value={draft.failureThreshold}
                     onChange={(e) => setDraft((prev) => ({ ...prev, failureThreshold: Number(e.target.value) }))}
-                    className="w-full h-9 rounded-md border border-neutral-200 bg-neutral-50 px-2.5 text-xs font-mono tabular-nums text-neutral-900 dark:border-neutral-700 dark:bg-obsidian-850 dark:text-neutral-100"
+                    className="w-full h-10 rounded-md border border-paper-300 bg-paper-50 px-2.5 text-[13px] font-mono tabular-nums text-neutral-900 dark:border-obsidian-700 dark:bg-obsidian-850 dark:text-neutral-100"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="ttl-input" className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                  <label htmlFor="ttl-input" className="block text-[13px] font-medium text-neutral-800 dark:text-neutral-200">
                     {t.gateway.settings.ttlLabel}
                   </label>
                   <input
@@ -185,11 +187,11 @@ export function GatewaySettingsDrawer({
                     disabled={readOnly}
                     value={draft.cacheTtlSec}
                     onChange={(e) => setDraft((prev) => ({ ...prev, cacheTtlSec: Number(e.target.value) }))}
-                    className="w-full h-9 rounded-md border border-neutral-200 bg-neutral-50 px-2.5 text-xs font-mono tabular-nums text-neutral-900 dark:border-neutral-700 dark:bg-obsidian-850 dark:text-neutral-100"
+                    className="w-full h-10 rounded-md border border-paper-300 bg-paper-50 px-2.5 text-[13px] font-mono tabular-nums text-neutral-900 dark:border-obsidian-700 dark:bg-obsidian-850 dark:text-neutral-100"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <label htmlFor="rpm-input" className="block text-xs font-medium text-neutral-700 dark:text-neutral-300">
+                  <label htmlFor="rpm-input" className="block text-[13px] font-medium text-neutral-800 dark:text-neutral-200">
                     {t.gateway.settings.rpmLabel}
                   </label>
                   <input
@@ -200,47 +202,47 @@ export function GatewaySettingsDrawer({
                     disabled={readOnly}
                     value={draft.rateLimitRpm}
                     onChange={(e) => setDraft((prev) => ({ ...prev, rateLimitRpm: Number(e.target.value) }))}
-                    className="w-full h-9 rounded-md border border-neutral-200 bg-neutral-50 px-2.5 text-xs font-mono tabular-nums text-neutral-900 dark:border-neutral-700 dark:bg-obsidian-850 dark:text-neutral-100"
+                    className="w-full h-10 rounded-md border border-paper-300 bg-paper-50 px-2.5 text-[13px] font-mono tabular-nums text-neutral-900 dark:border-obsidian-700 dark:bg-obsidian-850 dark:text-neutral-100"
                   />
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-neutral-200 dark:border-neutral-800 space-y-2.5">
-                <div className="text-xs font-semibold text-neutral-900 dark:text-neutral-100">
+              <div className="pt-4 border-t border-paper-300 dark:border-obsidian-700/80 space-y-2.5">
+                <div className="text-[13px] font-semibold text-neutral-950 dark:text-neutral-100">
                   {t.gateway.settings.keysStatus}
                 </div>
-                <div className="space-y-1.5 font-mono text-xs">
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-neutral-600 dark:text-neutral-400">GROQ_API_KEY</span>
-                    <span className={stats.liveKeysConfigured.groq ? 'text-emerald-700 dark:text-emerald-400' : 'text-neutral-500'}>
+                <div className="divide-y divide-paper-200 dark:divide-obsidian-800 font-mono text-[13px]">
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-neutral-700 dark:text-neutral-300">GROQ_API_KEY</span>
+                    <span className={stats.liveKeysConfigured.groq ? 'text-emerald-700 dark:text-emerald-400' : 'text-neutral-600 dark:text-neutral-400'}>
                       {stats.liveKeysConfigured.groq ? t.gateway.settings.configured : t.gateway.settings.missing}
                     </span>
                   </div>
-                  <div className="flex items-center justify-between py-1">
-                    <span className="text-neutral-600 dark:text-neutral-400">OPENROUTER_API_KEY</span>
-                    <span className={stats.liveKeysConfigured.openrouter ? 'text-emerald-700 dark:text-emerald-400' : 'text-neutral-500'}>
+                  <div className="flex items-center justify-between py-2">
+                    <span className="text-neutral-700 dark:text-neutral-300">OPENROUTER_API_KEY</span>
+                    <span className={stats.liveKeysConfigured.openrouter ? 'text-emerald-700 dark:text-emerald-400' : 'text-neutral-600 dark:text-neutral-400'}>
                       {stats.liveKeysConfigured.openrouter ? t.gateway.settings.configured : t.gateway.settings.missing}
                     </span>
                   </div>
                 </div>
-                <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-neutral-400">
+                <p className="text-xs leading-relaxed text-neutral-600 dark:text-neutral-400">
                   {t.gateway.settings.envNote}
                 </p>
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 border-t border-neutral-200 px-6 py-4 dark:border-neutral-800">
+            <div className="flex items-center justify-end gap-2 border-t border-paper-300 px-6 py-4 dark:border-obsidian-700/80">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-xs font-medium rounded-md border border-neutral-200 text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-obsidian-800"
+                className="h-9 px-4 text-[13px] font-medium rounded-md bg-paper-200 text-neutral-800 hover:bg-paper-300 dark:bg-obsidian-800 dark:text-neutral-200 dark:hover:bg-obsidian-700"
               >
                 {t.common.cancel}
               </button>
               <button
                 type="submit"
                 disabled={saving || readOnly}
-                className="px-4 py-2 text-xs font-medium rounded-md bg-copper-600 text-white hover:bg-copper-700 disabled:opacity-50 transition-colors"
+                className="h-9 px-4 text-[13px] font-semibold rounded-md bg-copper-600 text-white hover:bg-copper-700 disabled:opacity-50 transition-colors"
               >
                 {t.common.save}
               </button>

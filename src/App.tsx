@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
-import { Menu } from 'lucide-react';
 import { translations } from './lib/i18n';
 import { readJsonResponse } from './lib/stream';
 import type {
@@ -20,10 +19,10 @@ import type {
   TicketStatus,
   UserRole,
 } from './lib/types';
-import { Sidebar } from './components/Sidebar';
+import { WorkbenchChrome } from './components/WorkbenchChrome';
 import { WaterfallDrawer } from './components/WaterfallDrawer';
 import { GatewaySettingsDrawer } from './components/GatewaySettingsDrawer';
-import { BrandMark, ShimmerBlock } from './components/Primitives';
+import { ShimmerBlock } from './components/Primitives';
 import { GatewayView } from './components/views/GatewayView';
 import { HelpdeskView } from './components/views/HelpdeskView';
 import { KnowledgeView } from './components/views/KnowledgeView';
@@ -274,77 +273,57 @@ export default function App() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-screen flex bg-[#f6f7f8] text-neutral-950 dark:bg-obsidian-950 dark:text-neutral-100">
-        {state && (
-          <Sidebar
-            t={t}
-            activeNav={activeNav}
-            onSelectNav={setActiveNav}
-            tenants={state.tenants}
-            activeTenantId={activeTenantId}
-            onSelectTenant={setActiveTenantId}
-            role={role}
-            onSelectRole={setRole}
-            language={language}
-            onSelectLanguage={setLanguage}
-            theme={theme}
-            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
-            config={state.config}
-            onOpenSettings={() => setSettingsOpen(true)}
-            openTicketCount={openTicketCount}
-            mobileOpen={mobileMenuOpen}
-            onCloseMobile={() => setMobileMenuOpen(false)}
-          />
-        )}
+      <div className="min-h-screen flex flex-col bg-paper-100 text-neutral-950 dark:bg-obsidian-950 dark:text-neutral-100">
+        <WorkbenchChrome
+          t={t}
+          activeNav={activeNav}
+          onSelectNav={setActiveNav}
+          tenants={state?.tenants ?? []}
+          activeTenantId={activeTenantId}
+          onSelectTenant={setActiveTenantId}
+          role={role}
+          onSelectRole={setRole}
+          language={language}
+          onSelectLanguage={setLanguage}
+          theme={theme}
+          onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+          config={state?.config}
+          onOpenSettings={() => setSettingsOpen(true)}
+          openTicketCount={openTicketCount}
+          mobileOpen={mobileMenuOpen}
+          onOpenMobile={() => setMobileMenuOpen(true)}
+          onCloseMobile={() => setMobileMenuOpen(false)}
+        />
 
-        <div className="flex-1 min-w-0 flex flex-col">
-          {/* Mobile top header */}
-          <header className="lg:hidden sticky top-0 z-30 flex h-13 items-center justify-between gap-3 border-b border-neutral-200 bg-white/95 px-4 backdrop-blur-sm dark:border-neutral-800 dark:bg-obsidian-900/95">
-            <div className="flex items-center gap-2.5">
+        {/* Architectural workspace viewport */}
+        <main className="flex-1 w-full max-w-[1440px] mx-auto px-4 py-6 sm:px-6 lg:px-10 lg:py-8">
+          {loading && !state ? (
+            <div className="space-y-8 pt-2">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 border-b border-paper-300 dark:border-obsidian-700/80 pb-8">
+                <div className="lg:col-span-5 space-y-4">
+                  <ShimmerBlock lines={3} />
+                </div>
+                <div className="lg:col-span-7 space-y-4">
+                  <ShimmerBlock lines={4} />
+                </div>
+              </div>
+              <ShimmerBlock lines={6} />
+            </div>
+          ) : error ? (
+            <div
+              role="alert"
+              className="border border-rose-300/80 bg-rose-50 p-6 text-sm text-rose-800 dark:border-rose-500/35 dark:bg-rose-500/10 dark:text-rose-200 space-y-3"
+            >
+              <p>{error}</p>
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(true)}
-                aria-label="Open navigation"
-                className="p-1.5 rounded-md text-neutral-700 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-obsidian-800"
+                onClick={() => fetchState(activeTenantId)}
+                className="rounded-[2px] bg-rose-700 px-4 py-2 text-xs font-medium text-white hover:bg-rose-800"
               >
-                <Menu className="w-4 h-4" />
+                {language === 'ru' ? 'Повторить' : 'Retry'}
               </button>
-              <BrandMark className="w-4 h-4 text-copper-600 dark:text-copper-400" />
-              <span className="text-sm font-semibold">Switchyard</span>
             </div>
-            <span className="text-xs font-medium text-neutral-500 dark:text-neutral-400 truncate">
-              {t.nav[activeNav]}
-            </span>
-          </header>
-
-          {/* Main content viewport */}
-          <main className="flex-1 w-full max-w-[1320px] mx-auto px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-            {loading && !state ? (
-              <div className="space-y-6 pt-4">
-                <ShimmerBlock lines={2} />
-                <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="rounded-lg border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-obsidian-900">
-                      <ShimmerBlock lines={2} />
-                    </div>
-                  ))}
-                </div>
-                <div className="rounded-lg border border-neutral-200 bg-white p-6 dark:border-neutral-800 dark:bg-obsidian-900">
-                  <ShimmerBlock lines={5} />
-                </div>
-              </div>
-            ) : error ? (
-              <div className="rounded-lg border border-rose-200 bg-rose-50 p-6 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300 space-y-3">
-                <p>{error}</p>
-                <button
-                  type="button"
-                  onClick={() => fetchState(activeTenantId)}
-                  className="rounded-md bg-rose-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-rose-700"
-                >
-                  {language === 'ru' ? 'Повторить' : 'Retry'}
-                </button>
-              </div>
-            ) : state && activeTenant ? (
+          ) : state && activeTenant ? (
               <AnimatePresence mode="wait">
                 <motion.div
                   key={`${activeNav}-${activeTenantId}`}
@@ -416,9 +395,8 @@ export default function App() {
                   )}
                 </motion.div>
               </AnimatePresence>
-            ) : null}
-          </main>
-        </div>
+          ) : null}
+        </main>
 
         {/* Waterfall Inspector Drawer */}
         <WaterfallDrawer

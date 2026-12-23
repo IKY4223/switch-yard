@@ -417,7 +417,7 @@ export const translations: Record<Language, Translations> = {
         running: 'Выполняется…',
         precision: 'Precision@3',
         citationAcc: 'Точность цитат',
-        faithfulness: 'Faithfulness',
+        faithfulness: 'Достоверность',
         piiLeaks: 'Утечки PII',
         caseQuestion: 'Вопрос',
         caseCategory: 'Категория',

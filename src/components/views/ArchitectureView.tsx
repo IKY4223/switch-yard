@@ -1,7 +1,6 @@
 import React from 'react';
 import type { Language } from '../../lib/types';
 import type { Translations } from '../../lib/i18n';
-import { SpotlightCard } from '../Primitives';
 
 interface ArchitectureViewProps {
   t: Translations;
@@ -103,71 +102,83 @@ export function ArchitectureView({ t, language }: ArchitectureViewProps) {
   ];
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1 max-w-2xl">
-        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight text-neutral-950 dark:text-neutral-50">
-          {t.architecture.title}
-        </h1>
-        <p className="text-sm text-neutral-600 dark:text-neutral-400">
-          {t.architecture.subtitle}
-        </p>
+    <div className="space-y-0">
+      <div className="pb-6 border-b border-paper-300 dark:border-obsidian-700/90">
+        <div className="space-y-1.5 max-w-3xl">
+          <h1 className="font-display text-[32px] sm:text-[36px] font-bold tracking-[-0.035em] leading-[1.08] text-neutral-950 dark:text-neutral-50">
+            {t.architecture.title}
+          </h1>
+          <p className="text-[15px] leading-relaxed text-neutral-600 dark:text-neutral-400 text-pretty">
+            {t.architecture.subtitle}
+          </p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {layers.map((layer) => (
-          <SpotlightCard key={layer.title} className="p-5 space-y-3">
-            <div>
-              <h2 className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">
-                {layer.title}
-              </h2>
-              <p className="mt-0.5 font-mono text-[11px] text-copper-700 dark:text-copper-400">
-                {layer.meta}
-              </p>
+      {/* Swiss 2x2 architectural blueprint grid flush on the canvas */}
+      <div className="grid grid-cols-1 md:grid-cols-2 border-b border-paper-300 dark:border-obsidian-700/90 divide-y md:divide-y-0 divide-paper-300 dark:divide-obsidian-700/90">
+        {layers.map((layer, idx) => (
+          <div
+            key={layer.title}
+            className={`py-6 space-y-3.5 ${
+              idx % 2 === 1 ? 'md:pl-8 md:border-l md:border-paper-300 dark:md:border-obsidian-700/90' : 'md:pr-8'
+            } ${idx >= 2 ? 'md:border-t md:border-paper-300 dark:md:border-obsidian-700/90' : ''}`}
+          >
+            <div className="flex items-start gap-4">
+              <span className="font-display text-[26px] font-bold tabular-nums leading-none text-neutral-400 dark:text-neutral-600">
+                0{idx + 1}
+              </span>
+              <div className="space-y-1">
+                <h2 className="font-display text-[17px] font-semibold text-neutral-950 dark:text-neutral-50">
+                  {layer.title}
+                </h2>
+                <p className="font-mono text-xs text-copper-700 dark:text-copper-400">
+                  {layer.meta}
+                </p>
+              </div>
             </div>
-            <ul className="space-y-1.5 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+            <ul className="space-y-2 pl-10 text-sm leading-relaxed text-neutral-700 dark:text-neutral-300">
               {layer.items.map((item) => (
-                <li key={item}>— {item}</li>
+                <li key={item}>{item}</li>
               ))}
             </ul>
-          </SpotlightCard>
+          </div>
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-        <SpotlightCard className="lg:col-span-6 p-5 space-y-3">
-          <h2 className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">
+      {/* Bottom 6 / 6 architectural split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 border-b border-paper-300 dark:border-obsidian-700/90 lg:divide-x lg:divide-paper-300 dark:lg:divide-obsidian-700/90">
+        <div className="lg:col-span-6 py-6 lg:pr-8 flex flex-col gap-3">
+          <h2 className="font-display text-base font-semibold text-neutral-950 dark:text-neutral-50">
             {t.architecture.rlsTitle}
           </h2>
-          <pre className="overflow-x-auto rounded-md border border-neutral-200 bg-neutral-50 p-3.5 font-mono text-[11px] leading-relaxed text-neutral-800 dark:border-neutral-800 dark:bg-obsidian-950 dark:text-neutral-200">
+          <pre className="flex-1 overflow-x-auto bg-paper-200/70 p-4 font-mono text-xs leading-relaxed text-neutral-900 dark:bg-obsidian-900 dark:text-neutral-200">
             {RLS_SQL}
           </pre>
-        </SpotlightCard>
+        </div>
 
-        <SpotlightCard className="lg:col-span-6 overflow-hidden">
-          <div className="border-b border-neutral-200 px-5 py-3.5 dark:border-neutral-800">
-            <h2 className="text-sm font-semibold text-neutral-950 dark:text-neutral-50">
-              {t.architecture.deployTitle}
-            </h2>
-          </div>
-          <div className="overflow-x-auto">
+        <div className="lg:col-span-6 py-6 lg:pl-8 flex flex-col gap-3 border-t lg:border-t-0 border-paper-300 dark:border-obsidian-700/90">
+          <h2 className="font-display text-base font-semibold text-neutral-950 dark:text-neutral-50">
+            {t.architecture.deployTitle}
+          </h2>
+          <div className="overflow-x-auto border-y border-paper-300 dark:border-obsidian-700/90">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-neutral-200 bg-neutral-50/70 text-[11px] font-medium text-neutral-500 dark:border-neutral-800 dark:bg-obsidian-850/60 dark:text-neutral-400">
-                  <th className="py-2.5 pl-5 pr-3">Layer</th>
-                  <th className="py-2.5 px-3">Local (Win/WSL2)</th>
-                  <th className="py-2.5 pl-3 pr-5">Demo Cloud</th>
+                <tr className="border-b border-paper-300 bg-paper-200/50 text-xs font-medium text-neutral-600 dark:border-obsidian-700/90 dark:bg-obsidian-900 dark:text-neutral-400">
+                  <th className="py-3 pl-3 pr-3">{isRu ? 'Слой' : 'Layer'}</th>
+                  <th className="py-3 px-3">{isRu ? 'Локально (Win/WSL2)' : 'Local (Win/WSL2)'}</th>
+                  <th className="py-3 pl-3 pr-3">{isRu ? 'Демо-облако' : 'Demo Cloud'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neutral-200/80 dark:divide-neutral-800/80 text-xs">
+              <tbody className="divide-y divide-paper-300/70 dark:divide-obsidian-800 text-[13px]">
                 {deployRows.map((row) => (
                   <tr key={row.component}>
-                    <td className="py-2.5 pl-5 pr-3 font-medium text-neutral-900 dark:text-neutral-100 whitespace-nowrap">
+                    <td className="py-3 pl-3 pr-3 font-medium text-neutral-950 dark:text-neutral-100 whitespace-nowrap">
                       {row.component}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-neutral-600 dark:text-neutral-300">
+                    <td className="py-3 px-3 font-mono text-xs text-neutral-700 dark:text-neutral-300">
                       {row.local}
                     </td>
-                    <td className="py-2.5 pl-3 pr-5 font-mono text-[11px] text-neutral-600 dark:text-neutral-300">
+                    <td className="py-3 pl-3 pr-3 font-mono text-xs text-neutral-700 dark:text-neutral-300">
                       {row.cloud}
                     </td>
                   </tr>
@@ -175,7 +186,7 @@ export function ArchitectureView({ t, language }: ArchitectureViewProps) {
               </tbody>
             </table>
           </div>
-        </SpotlightCard>
+        </div>
       </div>
     </div>
   );
